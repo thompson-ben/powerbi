@@ -1,0 +1,9 @@
+/// Folder containing the cleaned CSVs produced by scripts/build_model.py.
+/// Set this once on first open (Power Query > Manage parameters).
+expression DataFolder = "C:\repos\powerbi\data\clean" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+	lineageTag: 6a910780-8581-4dd9-9412-3622feb6d541
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text

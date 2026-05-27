@@ -1,0 +1,160 @@
+/// Measure-only table. Holds all DAX measures so they aren't scattered across
+/// the model. The single column is hidden; only the measures are user-visible.
+table Measures
+	lineageTag: 4ab2145b-02ee-47ed-abf6-185411011fda
+
+	column '_'
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: _
+
+	// ============================================================
+	// Counts
+	// ============================================================
+
+	measure 'Total Launches' = COUNTROWS ( Launches )
+		formatString: #,0
+		displayFolder: 1. Counts
+
+	measure 'Successful Launches' =
+			CALCULATE ( [Total Launches], Launches[Mission Status] = "Success" )
+		formatString: #,0
+		displayFolder: 1. Counts
+
+	measure 'Failed Launches' = [Total Launches] - [Successful Launches]
+		formatString: #,0
+		displayFolder: 1. Counts
+
+	measure 'Launches with Known Cost' =
+			CALCULATE ( [Total Launches], NOT ISBLANK ( Launches[Price USD Million] ) )
+		formatString: #,0
+		displayFolder: 1. Counts
+
+	// ============================================================
+	// Rates
+	// ============================================================
+
+	measure 'Success Rate' = DIVIDE ( [Successful Launches], [Total Launches] )
+		formatString: 0.0%
+		displayFolder: 2. Rates
+
+	measure 'Failure Rate' = DIVIDE ( [Failed Launches], [Total Launches] )
+		formatString: 0.0%
+		displayFolder: 2. Rates
+
+	// ============================================================
+	// Time intelligence
+	// ============================================================
+
+	measure 'Launches YTD' =
+			CALCULATE ( [Total Launches], DATESYTD ( 'Date'[Date] ) )
+		formatString: #,0
+		displayFolder: 3. Time intelligence
+
+	measure 'Cumulative Launches' =
+			CALCULATE (
+				[Total Launches],
+				'Date'[Date] <= MAX ( 'Date'[Date] ),
+				ALL ( 'Date' )
+			)
+		formatString: #,0
+		displayFolder: 3. Time intelligence
+
+	measure 'Launches Prior Year' =
+			CALCULATE ( [Total Launches], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+		formatString: #,0
+		displayFolder: 3. Time intelligence
+
+	measure 'YoY Change' = [Total Launches] - [Launches Prior Year]
+		formatString: +#,0;-#,0;0
+		displayFolder: 3. Time intelligence
+
+	measure 'YoY %' =
+			DIVIDE ( [YoY Change], [Launches Prior Year] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 3. Time intelligence
+
+	measure 'Launches Rolling 12M' =
+			CALCULATE (
+				[Total Launches],
+				DATESINPERIOD ( 'Date'[Date], MAX ( 'Date'[Date] ), -12, MONTH )
+			)
+		formatString: #,0
+		displayFolder: 3. Time intelligence
+
+	// ============================================================
+	// Share of total
+	// ============================================================
+
+	measure 'Share of All Launches' =
+			DIVIDE (
+				[Total Launches],
+				CALCULATE ( [Total Launches], REMOVEFILTERS () )
+			)
+		formatString: 0.0%
+		displayFolder: 4. Share
+
+	measure 'Share of Era' =
+			DIVIDE (
+				[Total Launches],
+				CALCULATE ( [Total Launches], ALLEXCEPT ( Launches, Launches[Era] ) )
+			)
+		formatString: 0.0%
+		displayFolder: 4. Share
+
+	measure 'Share of Company' =
+			DIVIDE (
+				[Total Launches],
+				CALCULATE ( [Total Launches], REMOVEFILTERS ( Launches[Company] ) )
+			)
+		formatString: 0.0%
+		displayFolder: 4. Share
+
+	// ============================================================
+	// Ranks
+	// ============================================================
+
+	measure 'Company Rank' =
+			IF (
+				HASONEVALUE ( Launches[Company] ),
+				RANKX ( ALL ( Launches[Company] ), [Total Launches], , DESC, DENSE )
+			)
+		formatString: 0
+		displayFolder: 5. Ranks
+
+	measure 'Rocket Family Rank' =
+			IF (
+				HASONEVALUE ( Launches[Rocket Family] ),
+				RANKX ( ALL ( Launches[Rocket Family] ), [Total Launches], , DESC, DENSE )
+			)
+		formatString: 0
+		displayFolder: 5. Ranks
+
+	// ============================================================
+	// Cost (USD millions, only ~22% of launches have a published price)
+	// ============================================================
+
+	measure 'Total Cost (USD M)' = SUM ( Launches[Price USD Million] )
+		formatString: \$#,0.0\M;-\$#,0.0\M;\$0.0\M
+		displayFolder: 6. Cost
+
+	measure 'Avg Cost per Launch (USD M)' =
+			AVERAGE ( Launches[Price USD Million] )
+		formatString: \$#,0.0\M;-\$#,0.0\M;\$0.0\M
+		displayFolder: 6. Cost
+
+	measure 'Cost Coverage %' =
+			DIVIDE ( [Launches with Known Cost], [Total Launches] )
+		formatString: 0.0%
+		displayFolder: 6. Cost
+
+	partition Measures = m
+		mode: import
+		source =
+				let
+					Source = #table ( {"_"}, { {""} } )
+				in
+					Source
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,116 @@
+/// Fact table. One row per orbital launch attempt, 1957-10-04 to 2020-08-07.
+table Launches
+	lineageTag: a610930c-0a63-4ffc-b42a-64eaae2f43c9
+
+	column 'Launch Date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: Launch Date
+		dataCategory: PlaceOrAddress
+
+	column 'Launch Datetime UTC'
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:mm
+		summarizeBy: none
+		sourceColumn: Launch Datetime UTC
+		isHidden
+
+	column Company
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Company
+
+	column 'Rocket Name'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Rocket Name
+
+	column 'Rocket Family'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Rocket Family
+
+	column 'Mission Name'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Mission Name
+
+	column Pad
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Pad
+
+	column Site
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Site
+
+	column Region
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Region
+
+	column Country
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Country
+		dataCategory: Country
+
+	column 'Rocket Status'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Rocket Status
+
+	column 'Mission Status'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Mission Status
+
+	column 'Mission Success'
+		dataType: int64
+		formatString: 0
+		summarizeBy: sum
+		sourceColumn: Mission Success
+		isHidden
+
+	column 'Price USD Million'
+		dataType: double
+		formatString: \$#,0.0\M;-\$#,0.0\M;\$0.0\M
+		summarizeBy: sum
+		sourceColumn: Price USD Million
+
+	column Era
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Era
+
+	partition Launches = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "\launches.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					Typed = Table.TransformColumnTypes(Promoted, {
+						{"Launch Date", type date},
+						{"Launch Datetime UTC", type datetime},
+						{"Company", type text},
+						{"Rocket Name", type text},
+						{"Rocket Family", type text},
+						{"Mission Name", type text},
+						{"Pad", type text},
+						{"Site", type text},
+						{"Region", type text},
+						{"Country", type text},
+						{"Rocket Status", type text},
+						{"Mission Status", type text},
+						{"Mission Success", Int64.Type},
+						{"Price USD Million", type number},
+						{"Era", type text}
+					})
+				in
+					Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
