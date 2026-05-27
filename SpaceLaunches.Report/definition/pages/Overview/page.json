@@ -3,6 +3,6 @@
   "name": "Overview",
   "displayName": "Overview",
   "displayOption": "FitToPage",
-  "height": 720,
-  "width": 1280
+  "height": 720.0,
+  "width": 1280.0
 }

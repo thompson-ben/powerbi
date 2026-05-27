@@ -1,0 +1,44 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.4.0/schema.json",
+  "name": "9a98cd62-271d-427d-84d8-c98e834c7b47",
+  "position": {
+    "x": 12.0,
+    "y": 108.0,
+    "z": 0,
+    "height": 96.0,
+    "width": 305.0,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Measures"
+                    }
+                  },
+                  "Property": "Avg Cost per Launch (USD M)"
+                },
+                "NativeReferenceName": "Avg Cost per Launch (USD M)"
+              },
+              "queryRef": "Measures.Avg Cost per Launch (USD M)",
+              "nativeQueryRef": "Avg Cost per Launch (USD M)",
+              "active": true
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [],
+        "isDefaultSort": true
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}
