@@ -1,0 +1,85 @@
+/// Date dimension, daily grain 1957-01-01 to 2020-12-31.
+table 'Date'
+	lineageTag: 5df5eea4-1027-45a1-9ded-420466c93f20
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: Date
+		isKey
+
+	column Year
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Year
+
+	column Quarter
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Quarter
+
+	column 'Year Quarter'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Year Quarter
+
+	column 'Month Number'
+		dataType: int64
+		formatString: 0
+		summarizeBy: none
+		sourceColumn: Month Number
+		isHidden
+
+	column 'Month Name'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Month Name
+		sortByColumn: 'Month Number'
+
+	column 'Year Month'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Year Month
+
+	column Decade
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Decade
+
+	column Era
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Era
+
+	column 'Day of Week'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Day of Week
+
+	partition 'Date' = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "\date.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+					Typed = Table.TransformColumnTypes(Promoted, {
+						{"Date", type date},
+						{"Year", Int64.Type},
+						{"Quarter", type text},
+						{"Year Quarter", type text},
+						{"Month Number", Int64.Type},
+						{"Month Name", type text},
+						{"Year Month", type text},
+						{"Decade", type text},
+						{"Era", type text},
+						{"Day of Week", type text}
+					})
+				in
+					Typed
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
