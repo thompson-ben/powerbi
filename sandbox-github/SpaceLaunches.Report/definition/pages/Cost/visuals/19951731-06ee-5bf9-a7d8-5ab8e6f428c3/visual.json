@@ -1,0 +1,44 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.4.0/schema.json",
+  "name": "19951731-06ee-5bf9-a7d8-5ab8e6f428c3",
+  "position": {
+    "x": 329.0,
+    "y": 108.0,
+    "z": 0,
+    "height": 96.0,
+    "width": 305.0,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Measures"
+                    }
+                  },
+                  "Property": "Total Cost (USD M)"
+                },
+                "NativeReferenceName": "Total Cost (USD M)"
+              },
+              "queryRef": "Measures.Total Cost (USD M)",
+              "nativeQueryRef": "Total Cost (USD M)",
+              "active": true
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [],
+        "isDefaultSort": true
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}
