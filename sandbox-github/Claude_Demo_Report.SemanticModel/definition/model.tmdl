@@ -10,9 +10,14 @@ annotation __PBI_TimeIntelligenceEnabled = 1
 
 annotation PBI_ProTooling = ["DevMode"]
 
-annotation PBI_QueryOrder = ["Table"]
+annotation PBI_QueryOrder = ["Launches","Date","_Measures"]
 
-ref table Table
+ref table Launches
+ref table 'Date'
+ref table '_Measures'
 
 ref cultureInfo en-US
 
+relationship 1ad6808f-76e0-483f-aaad-4295ad359d20
+	fromColumn: Launches.'Launch Date'
+	toColumn: 'Date'.Date

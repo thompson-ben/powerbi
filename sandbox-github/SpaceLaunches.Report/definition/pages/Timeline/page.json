@@ -1,8 +1,0 @@
-{
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/1.0.0/schema.json",
-  "name": "Timeline",
-  "displayName": "Timeline",
-  "displayOption": "FitToPage",
-  "height": 720.0,
-  "width": 1280.0
-}
