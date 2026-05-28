@@ -1,0 +1,98 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.4.0/schema.json",
+  "name": "24180556-e4e8-5f07-973f-831276d9b461",
+  "position": {
+    "x": 646.0,
+    "y": 468.0,
+    "z": 0,
+    "height": 240.0,
+    "width": 622.0,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Launches"
+                    }
+                  },
+                  "Property": "Rocket Name"
+                },
+                "NativeReferenceName": "Rocket Name"
+              },
+              "queryRef": "Launches.Rocket Name",
+              "nativeQueryRef": "Rocket Name",
+              "active": true
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Total Launches"
+                },
+                "NativeReferenceName": "Total Launches"
+              },
+              "queryRef": "_Measures.Total Launches",
+              "nativeQueryRef": "Total Launches",
+              "active": true
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Success Rate"
+                },
+                "NativeReferenceName": "Success Rate"
+              },
+              "queryRef": "_Measures.Success Rate",
+              "nativeQueryRef": "Success Rate",
+              "active": true
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [],
+        "isDefaultSort": true
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "objects": {
+      "title": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Rocket detail'"
+                }
+              }
+            },
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

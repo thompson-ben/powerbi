@@ -1,0 +1,86 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.4.0/schema.json",
+  "name": "20b7b0aa-c8d5-56ad-b065-7b5d1f15377d",
+  "position": {
+    "x": 12.0,
+    "y": 216.0,
+    "z": 0,
+    "height": 240.0,
+    "width": 1256.0,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "barChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Launches"
+                    }
+                  },
+                  "Property": "Rocket Family"
+                },
+                "NativeReferenceName": "Rocket Family"
+              },
+              "queryRef": "Launches.Rocket Family",
+              "nativeQueryRef": "Rocket Family",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Total Launches"
+                },
+                "NativeReferenceName": "Total Launches"
+              },
+              "queryRef": "_Measures.Total Launches",
+              "nativeQueryRef": "Total Launches",
+              "active": true
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [],
+        "isDefaultSort": true
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "objects": {
+      "title": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Launches by rocket family'"
+                }
+              }
+            },
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -33,7 +33,7 @@ _NAMESPACE = uuid.UUID("5f2c0e7b-6c41-4f51-9c2f-3d3c8f6d2c00")  # arbitrary, fix
 # Field helpers
 # ---------------------------------------------------------------------------
 
-def measure(name: str, table: str = "Measures") -> dict[str, Any]:
+def measure(name: str, table: str = "_Measures") -> dict[str, Any]:
     return {
         "field": {
             "Measure": {
