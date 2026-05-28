@@ -6,77 +6,96 @@ table 'Date'
 	column Date
 		dataType: dateTime
 		formatString: yyyy-mm-dd
+		lineageTag: a1477cb7-e532-521e-8893-69f50b27cff4
 		summarizeBy: none
 		sourceColumn: Date
 		isKey
 
+		annotation SummarizationSetBy = Automatic
+
 	column Year
 		dataType: int64
 		formatString: 0
+		lineageTag: 4dcc8d45-73b0-530f-96a2-f35aa3793038
 		summarizeBy: none
 		sourceColumn: Year
 
+		annotation SummarizationSetBy = Automatic
+
 	column Quarter
 		dataType: string
+		lineageTag: ccc3d72c-0c33-5cd4-8670-b7d8b426a136
 		summarizeBy: none
 		sourceColumn: Quarter
 
+		annotation SummarizationSetBy = Automatic
+
 	column 'Year Quarter'
 		dataType: string
+		lineageTag: 363f4c4c-85b5-57ce-acec-615baa2a35f3
 		summarizeBy: none
 		sourceColumn: Year Quarter
+
+		annotation SummarizationSetBy = Automatic
 
 	column 'Month Number'
 		dataType: int64
 		formatString: 0
+		lineageTag: 23a1d0ea-9a55-53dc-9c77-4b6d9b65ca84
 		summarizeBy: none
 		sourceColumn: Month Number
 		isHidden
 
+		annotation SummarizationSetBy = Automatic
+
 	column 'Month Name'
 		dataType: string
+		lineageTag: ca7cb5f4-21a2-5c51-bf55-20d9a7417c29
 		summarizeBy: none
 		sourceColumn: Month Name
 		sortByColumn: 'Month Number'
 
+		annotation SummarizationSetBy = Automatic
+
 	column 'Year Month'
 		dataType: string
+		lineageTag: 507805cb-f6a8-5ba7-9b33-b59bf0ffe822
 		summarizeBy: none
 		sourceColumn: Year Month
 
+		annotation SummarizationSetBy = Automatic
+
 	column Decade
 		dataType: string
+		lineageTag: 545a1e53-2fe3-5d8b-8283-220cb9c6a399
 		summarizeBy: none
 		sourceColumn: Decade
 
+		annotation SummarizationSetBy = Automatic
+
 	column Era
 		dataType: string
+		lineageTag: 9e938a32-0c3e-5ec2-9b3d-f373ca7419e3
 		summarizeBy: none
 		sourceColumn: Era
 
+		annotation SummarizationSetBy = Automatic
+
 	column 'Day of Week'
 		dataType: string
+		lineageTag: bf13fe7f-3f57-5904-a2b3-051707c8a8ac
 		summarizeBy: none
 		sourceColumn: Day of Week
+
+		annotation SummarizationSetBy = Automatic
 
 	partition 'Date' = m
 		mode: import
 		source =
 				let
-					Source = Csv.Document(File.Contents(DataFolder & "\date.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
-					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
-					Typed = Table.TransformColumnTypes(Promoted, {
-						{"Date", type date},
-						{"Year", Int64.Type},
-						{"Quarter", type text},
-						{"Year Quarter", type text},
-						{"Month Number", Int64.Type},
-						{"Month Name", type text},
-						{"Year Month", type text},
-						{"Decade", type text},
-						{"Era", type text},
-						{"Day of Week", type text}
-					})
+					Source = Csv.Document(Web.Contents("https://raw.githubusercontent.com/thompson-ben/powerbi/master/sandbox-github/data/clean/date.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					Typed = Table.TransformColumnTypes(Promoted, {{"Date", type date}, {"Year", Int64.Type}, {"Quarter", type text}, {"Year Quarter", type text}, {"Month Number", Int64.Type}, {"Month Name", type text}, {"Year Month", type text}, {"Decade", type text}, {"Era", type text}, {"Day of Week", type text}})
 				in
 					Typed
 
