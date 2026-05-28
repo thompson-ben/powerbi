@@ -3,7 +3,7 @@
   "artifacts": [
     {
       "report": {
-        "path": "SpaceLaunches.Report"
+        "path": "Claude_Demo_Report.Report"
       }
     }
   ],
