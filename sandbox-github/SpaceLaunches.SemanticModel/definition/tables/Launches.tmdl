@@ -5,109 +5,136 @@ table Launches
 	column 'Launch Date'
 		dataType: dateTime
 		formatString: yyyy-mm-dd
+		lineageTag: 9c75fd72-6f3a-51b5-962b-80a02b769a61
 		summarizeBy: none
 		sourceColumn: Launch Date
-		dataCategory: PlaceOrAddress
+
+		annotation SummarizationSetBy = Automatic
 
 	column 'Launch Datetime UTC'
 		dataType: dateTime
 		formatString: yyyy-mm-dd hh:mm
+		lineageTag: 1ab5f126-0fc9-530a-823c-ec0816d88593
 		summarizeBy: none
 		sourceColumn: Launch Datetime UTC
 		isHidden
 
+		annotation SummarizationSetBy = Automatic
+
 	column Company
 		dataType: string
+		lineageTag: 4796cf8a-92d3-5393-a2fc-fcc83c18d365
 		summarizeBy: none
 		sourceColumn: Company
 
+		annotation SummarizationSetBy = Automatic
+
 	column 'Rocket Name'
 		dataType: string
+		lineageTag: ca7e1d20-9964-5382-8cdf-f6f22bd449b5
 		summarizeBy: none
 		sourceColumn: Rocket Name
 
+		annotation SummarizationSetBy = Automatic
+
 	column 'Rocket Family'
 		dataType: string
+		lineageTag: 5c93372b-2cac-5ab5-8613-630adc2f6cb2
 		summarizeBy: none
 		sourceColumn: Rocket Family
 
+		annotation SummarizationSetBy = Automatic
+
 	column 'Mission Name'
 		dataType: string
+		lineageTag: 2906b554-bb26-54f9-bc20-1a44cd8b33fb
 		summarizeBy: none
 		sourceColumn: Mission Name
 
+		annotation SummarizationSetBy = Automatic
+
 	column Pad
 		dataType: string
+		lineageTag: 669298a5-2793-5438-8aab-4d22fe6ed0e7
 		summarizeBy: none
 		sourceColumn: Pad
 
+		annotation SummarizationSetBy = Automatic
+
 	column Site
 		dataType: string
+		lineageTag: bd54126e-7b5d-5afc-a16b-793fbfa7bc88
 		summarizeBy: none
 		sourceColumn: Site
 
+		annotation SummarizationSetBy = Automatic
+
 	column Region
 		dataType: string
+		lineageTag: 75a0cfad-663e-52ef-b9e7-311173da0989
 		summarizeBy: none
 		sourceColumn: Region
 
+		annotation SummarizationSetBy = Automatic
+
 	column Country
 		dataType: string
+		dataCategory: Country
+		lineageTag: 8ca26854-2c04-540e-9b68-69bcb202db3b
 		summarizeBy: none
 		sourceColumn: Country
-		dataCategory: Country
+
+		annotation SummarizationSetBy = Automatic
 
 	column 'Rocket Status'
 		dataType: string
+		lineageTag: 8248fad4-a042-5b35-a004-60a4c1811679
 		summarizeBy: none
 		sourceColumn: Rocket Status
 
+		annotation SummarizationSetBy = Automatic
+
 	column 'Mission Status'
 		dataType: string
+		lineageTag: 28749c61-84c7-54c8-bbd7-a74199cf6b09
 		summarizeBy: none
 		sourceColumn: Mission Status
+
+		annotation SummarizationSetBy = Automatic
 
 	column 'Mission Success'
 		dataType: int64
 		formatString: 0
+		lineageTag: 2bc421f9-ee85-56fb-ac6d-5cf2bdf3f878
 		summarizeBy: sum
 		sourceColumn: Mission Success
 		isHidden
 
+		annotation SummarizationSetBy = Automatic
+
 	column 'Price USD Million'
 		dataType: double
-		formatString: \$#,0.0\M;-\$#,0.0\M;\$0.0\M
+		lineageTag: d321364c-bf76-556d-942a-4b65cd38700d
 		summarizeBy: sum
 		sourceColumn: Price USD Million
 
+		annotation SummarizationSetBy = Automatic
+
 	column Era
 		dataType: string
+		lineageTag: 2301a868-21f6-5e23-819e-8c282b3c7bde
 		summarizeBy: none
 		sourceColumn: Era
+
+		annotation SummarizationSetBy = Automatic
 
 	partition Launches = m
 		mode: import
 		source =
 				let
-					Source = Csv.Document(File.Contents(DataFolder & "\launches.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
-					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
-					Typed = Table.TransformColumnTypes(Promoted, {
-						{"Launch Date", type date},
-						{"Launch Datetime UTC", type datetime},
-						{"Company", type text},
-						{"Rocket Name", type text},
-						{"Rocket Family", type text},
-						{"Mission Name", type text},
-						{"Pad", type text},
-						{"Site", type text},
-						{"Region", type text},
-						{"Country", type text},
-						{"Rocket Status", type text},
-						{"Mission Status", type text},
-						{"Mission Success", Int64.Type},
-						{"Price USD Million", type number},
-						{"Era", type text}
-					})
+					Source = Csv.Document(Web.Contents("https://raw.githubusercontent.com/thompson-ben/powerbi/master/sandbox-github/data/clean/launches.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					Typed = Table.TransformColumnTypes(Promoted, {{"Launch Date", type date}, {"Launch Datetime UTC", type datetime}, {"Company", type text}, {"Rocket Name", type text}, {"Rocket Family", type text}, {"Mission Name", type text}, {"Pad", type text}, {"Site", type text}, {"Region", type text}, {"Country", type text}, {"Rocket Status", type text}, {"Mission Status", type text}, {"Mission Success", Int64.Type}, {"Price USD Million", type number}, {"Era", type text}})
 				in
 					Typed
 

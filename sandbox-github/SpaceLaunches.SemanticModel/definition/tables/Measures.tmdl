@@ -6,28 +6,35 @@ table Measures
 	column '_'
 		dataType: string
 		isHidden
+		lineageTag: 15c1be98-4f9b-5667-907a-dd80be345425
 		summarizeBy: none
 		sourceColumn: _
+
+		annotation SummarizationSetBy = Automatic
 
 	// ============================================================
 	// Counts
 	// ============================================================
 
 	measure 'Total Launches' = COUNTROWS ( Launches )
+		lineageTag: 4c0616fe-744a-5ae8-a7ba-60573cea94ce
 		formatString: #,0
 		displayFolder: 1. Counts
 
 	measure 'Successful Launches' =
 			CALCULATE ( [Total Launches], Launches[Mission Status] = "Success" )
+		lineageTag: 3fabf565-a5b6-512c-addb-7751e58bf3b4
 		formatString: #,0
 		displayFolder: 1. Counts
 
 	measure 'Failed Launches' = [Total Launches] - [Successful Launches]
+		lineageTag: 04ba025c-2d8f-5be8-a3bc-90e20a2aa66f
 		formatString: #,0
 		displayFolder: 1. Counts
 
 	measure 'Launches with Known Cost' =
 			CALCULATE ( [Total Launches], NOT ISBLANK ( Launches[Price USD Million] ) )
+		lineageTag: 6da4d598-e3b4-579b-93ee-a512f845e223
 		formatString: #,0
 		displayFolder: 1. Counts
 
@@ -36,10 +43,12 @@ table Measures
 	// ============================================================
 
 	measure 'Success Rate' = DIVIDE ( [Successful Launches], [Total Launches] )
+		lineageTag: 63e41d89-508c-550d-a8f5-e653a4a6ccab
 		formatString: 0.0%
 		displayFolder: 2. Rates
 
 	measure 'Failure Rate' = DIVIDE ( [Failed Launches], [Total Launches] )
+		lineageTag: cb1ca09a-2243-50ea-98bf-6c094797773f
 		formatString: 0.0%
 		displayFolder: 2. Rates
 
@@ -49,6 +58,7 @@ table Measures
 
 	measure 'Launches YTD' =
 			CALCULATE ( [Total Launches], DATESYTD ( 'Date'[Date] ) )
+		lineageTag: 5544cbd4-9488-5dbd-8cd0-b7c54f044d59
 		formatString: #,0
 		displayFolder: 3. Time intelligence
 
@@ -58,20 +68,24 @@ table Measures
 				'Date'[Date] <= MAX ( 'Date'[Date] ),
 				ALL ( 'Date' )
 			)
+		lineageTag: 12764a61-7b9c-51a6-a6bf-a0b63bbc335f
 		formatString: #,0
 		displayFolder: 3. Time intelligence
 
 	measure 'Launches Prior Year' =
 			CALCULATE ( [Total Launches], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+		lineageTag: 89d97123-5a9d-5778-8623-2dd7cb3506ef
 		formatString: #,0
 		displayFolder: 3. Time intelligence
 
 	measure 'YoY Change' = [Total Launches] - [Launches Prior Year]
+		lineageTag: ebd0a211-383a-57d2-ac5a-de0828fd35d6
 		formatString: +#,0;-#,0;0
 		displayFolder: 3. Time intelligence
 
 	measure 'YoY %' =
 			DIVIDE ( [YoY Change], [Launches Prior Year] )
+		lineageTag: f4265d17-93c3-5340-9da0-3b9f121d4ec2
 		formatString: +0.0%;-0.0%;0.0%
 		displayFolder: 3. Time intelligence
 
@@ -80,6 +94,7 @@ table Measures
 				[Total Launches],
 				DATESINPERIOD ( 'Date'[Date], MAX ( 'Date'[Date] ), -12, MONTH )
 			)
+		lineageTag: b26f0f8c-0a6c-5d69-909f-be8cf7545e62
 		formatString: #,0
 		displayFolder: 3. Time intelligence
 
@@ -92,6 +107,7 @@ table Measures
 				[Total Launches],
 				CALCULATE ( [Total Launches], REMOVEFILTERS () )
 			)
+		lineageTag: aadd4f81-30d4-5e20-87cb-7bfc3617bf1c
 		formatString: 0.0%
 		displayFolder: 4. Share
 
@@ -100,6 +116,7 @@ table Measures
 				[Total Launches],
 				CALCULATE ( [Total Launches], ALLEXCEPT ( Launches, Launches[Era] ) )
 			)
+		lineageTag: 4eb704d4-655d-5588-b750-7d39ade03d32
 		formatString: 0.0%
 		displayFolder: 4. Share
 
@@ -108,6 +125,7 @@ table Measures
 				[Total Launches],
 				CALCULATE ( [Total Launches], REMOVEFILTERS ( Launches[Company] ) )
 			)
+		lineageTag: 219a3a74-4a5c-52dc-9f6c-9345b6ebb820
 		formatString: 0.0%
 		displayFolder: 4. Share
 
@@ -120,6 +138,7 @@ table Measures
 				HASONEVALUE ( Launches[Company] ),
 				RANKX ( ALL ( Launches[Company] ), [Total Launches], , DESC, DENSE )
 			)
+		lineageTag: a81ed203-408d-5d32-a0c8-0f0f848d38f9
 		formatString: 0
 		displayFolder: 5. Ranks
 
@@ -128,6 +147,7 @@ table Measures
 				HASONEVALUE ( Launches[Rocket Family] ),
 				RANKX ( ALL ( Launches[Rocket Family] ), [Total Launches], , DESC, DENSE )
 			)
+		lineageTag: bab803ee-af1b-5c7d-a00c-711190219a9a
 		formatString: 0
 		displayFolder: 5. Ranks
 
@@ -136,16 +156,19 @@ table Measures
 	// ============================================================
 
 	measure 'Total Cost (USD M)' = SUM ( Launches[Price USD Million] )
+		lineageTag: f5c55ae4-0f3b-535f-a395-e30e5542c21f
 		formatString: \$#,0.0\M;-\$#,0.0\M;\$0.0\M
 		displayFolder: 6. Cost
 
 	measure 'Avg Cost per Launch (USD M)' =
 			AVERAGE ( Launches[Price USD Million] )
+		lineageTag: 8be22be0-3d4e-55ba-b55f-1a6a23783dfe
 		formatString: \$#,0.0\M;-\$#,0.0\M;\$0.0\M
 		displayFolder: 6. Cost
 
 	measure 'Cost Coverage %' =
 			DIVIDE ( [Launches with Known Cost], [Total Launches] )
+		lineageTag: 87465955-5d02-5ab4-9755-aa5ea0f66ade
 		formatString: 0.0%
 		displayFolder: 6. Cost
 
