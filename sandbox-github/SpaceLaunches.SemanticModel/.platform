@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "SpaceLaunches"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "1a35de40-1fb3-4a8e-bc78-3af996fceff4"
+  }
+}
