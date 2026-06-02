@@ -20,8 +20,8 @@
 //     2. fuzzycompletions      - tolerant of word order, typos, abbreviations.
 //                                This is what the lei-lookup.com and
 //                                search.gleif.org search boxes use.
-//   The fuzzy pass is only invoked when the fulltext result scores below
-//   "High" or returns nothing, so well-formed inputs cost only one search call.
+//   The fuzzy pass is only invoked when the fulltext result is "Low" or
+//   "No match" -- Medium / High / Exact hits skip the extra calls.
 //
 // SETUP
 //   1. In Excel:    Data > Get Data > From Other Sources > Blank Query
@@ -202,7 +202,9 @@ let
             ftName      = if ftHit = null then null else Get(ftHit, {"attributes", "entity", "legalName", "name"}),
             ftScore     = if ftHit = null then 0 else Score(obligor, ftName),
 
-            needsFuzzy  = ftScore < 0.8,
+            // Only fall back to fuzzy when the fulltext result is Low or No match.
+            // Medium / High / Exact (score >= 0.5) skip the extra calls.
+            needsFuzzy  = ftScore < 0.5,
 
             // Fuzzy pass: only when fulltext didn't give us a confident match.
             fuzzyList   = if needsFuzzy then try SearchFuzzy(obligor) otherwise {} else {},
