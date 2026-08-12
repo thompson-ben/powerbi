@@ -18,7 +18,11 @@ REFRESH_TOKEN   = "<your-refresh-token>"
 
 SOURCE_TABLE   = "googledrive_external_data"   # inventory table from the listing notebook
 LOOKBACK_HOURS = 36
-TARGET_ROOT    = "/lakehouse/default/Files/googledrive"   # where files land in the Lakehouse
+
+# Google Drive folderPath prefix to replace, and the Lakehouse folder that replaces it.
+# e.g. "…/4. External Data sets/Pricing/2026" -> "Files/External Datasets/Pricing/2026"
+DRIVE_PREFIX = "POC - Private - Portfolio Optimisation - Decisions/! PBI Workspace/4. External Data sets"
+TARGET_ROOT  = "/lakehouse/default/Files/External Datasets"
 
 # ============================================================ CELL 2: script
 import os
@@ -74,11 +78,26 @@ def stream_to_file(url, params, dest_path):
             for chunk in resp.iter_content(chunk_size=1024 * 1024):
                 f.write(chunk)
 
+def map_target_dir(folder_path):
+    """Map a Drive folderPath to a Lakehouse directory by replacing DRIVE_PREFIX with TARGET_ROOT.
+
+    Returns None when the path is not under DRIVE_PREFIX.
+    """
+    prefix = DRIVE_PREFIX.rstrip("/")
+    if folder_path == prefix:
+        remainder = ""
+    elif folder_path.startswith(prefix + "/"):
+        remainder = folder_path[len(prefix) + 1:]
+    else:
+        return None
+    segments = [sanitize(s) for s in remainder.split("/") if s]
+    return os.path.join(TARGET_ROOT, *segments)
+
 def copy_file(file_id, name, mime_type, folder_path):
     """Download or export one Drive file into the Lakehouse. Returns (status, lakehouse_path, detail)."""
-    # Drop the drive-name root segment and rebuild the folder path safely
-    segments = [sanitize(s) for s in folder_path.split("/")[1:]]
-    target_dir = os.path.join(TARGET_ROOT, *segments)
+    target_dir = map_target_dir(folder_path)
+    if target_dir is None:
+        return ("skipped", None, f"folderPath not under prefix '{DRIVE_PREFIX}'")
 
     if mime_type.startswith("application/vnd.google-apps."):
         if mime_type not in EXPORT_FORMATS:
