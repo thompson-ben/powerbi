@@ -27,6 +27,7 @@ TARGET_ROOT  = "/lakehouse/default/Files/External Datasets"
 # ============================================================ CELL 2: script
 import os
 import re
+import unicodedata
 import requests
 import pandas as pd
 from datetime import datetime, timedelta, timezone
@@ -78,20 +79,32 @@ def stream_to_file(url, params, dest_path):
             for chunk in resp.iter_content(chunk_size=1024 * 1024):
                 f.write(chunk)
 
+def norm(segment):
+    """Normalize a path segment for comparison only: Drive names often carry
+    look-alike characters (non-breaking spaces, en/em dashes, doubled spaces)
+    that defeat exact string matching."""
+    s = unicodedata.normalize("NFKC", segment)
+    s = s.replace("\u00a0", " ")               # non-breaking space -> space
+    s = re.sub(r"[\u2010-\u2015\u2212]", "-", s)  # en/em and other unicode dashes -> hyphen
+    s = re.sub(r"\s+", " ", s)                      # collapse repeated whitespace
+    return s.strip().casefold()
+
+PREFIX_SEGS = [norm(s) for s in DRIVE_PREFIX.split("/") if s.strip()]
+
 def map_target_dir(folder_path):
     """Map a Drive folderPath to a Lakehouse directory by replacing DRIVE_PREFIX with TARGET_ROOT.
 
-    Returns None when the path is not under DRIVE_PREFIX.
+    Segments are compared normalized (case-, dash- and whitespace-insensitive),
+    but the remainder keeps the original Drive names. Returns None when the
+    path is not under DRIVE_PREFIX.
     """
-    prefix = DRIVE_PREFIX.rstrip("/")
-    if folder_path == prefix:
-        remainder = ""
-    elif folder_path.startswith(prefix + "/"):
-        remainder = folder_path[len(prefix) + 1:]
-    else:
+    segs = [s for s in folder_path.split("/") if s.strip()]
+    if len(segs) < len(PREFIX_SEGS):
         return None
-    segments = [sanitize(s) for s in remainder.split("/") if s]
-    return os.path.join(TARGET_ROOT, *segments)
+    if [norm(s) for s in segs[:len(PREFIX_SEGS)]] != PREFIX_SEGS:
+        return None
+    remainder = segs[len(PREFIX_SEGS):]
+    return os.path.join(TARGET_ROOT, *[sanitize(s) for s in remainder])
 
 def copy_file(file_id, name, mime_type, folder_path):
     """Download or export one Drive file into the Lakehouse. Returns (status, lakehouse_path, detail)."""
