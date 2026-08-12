@@ -161,6 +161,42 @@ summary = results["status"].value_counts().to_dict() if len(results) else {}
 print(f"\nDone: {summary}")
 display(results)
 
-# ============================================================ CELL 3 (optional): log the copy run to a table
-# spark.createDataFrame(results.assign(runTime=datetime.now(timezone.utc).isoformat())) \
-#      .write.mode("append").saveAsTable("googledrive_copy_log")
+# ============================================================ CELL 3: daily copy log with 7-day retention
+# Appends this run's rows to the log table, then deletes anything older than
+# RETENTION_DAYS. Run daily, the table always holds the trailing week.
+from pyspark.sql.types import StructType, StructField, StringType, TimestampType, DateType
+
+LOG_TABLE      = "googledrive_copy_log"
+RETENTION_DAYS = 7
+
+if len(results):
+    run_time = datetime.now(timezone.utc)
+
+    log_df = results.copy()
+    # Spark wants naive (tz-less) timestamps; these are all UTC already
+    log_df["modifiedTime"] = pd.to_datetime(log_df["modifiedTime"], utc=True).dt.tz_localize(None)
+    log_df["runDate"] = run_time.date()
+    log_df["runTime"] = run_time.replace(tzinfo=None)
+
+    log_schema = StructType([
+        StructField("id", StringType()),
+        StructField("name", StringType()),
+        StructField("mimeType", StringType()),
+        StructField("modifiedTime", TimestampType()),
+        StructField("folderPath", StringType()),
+        StructField("status", StringType()),
+        StructField("lakehousePath", StringType()),
+        StructField("detail", StringType()),
+        StructField("runDate", DateType()),
+        StructField("runTime", TimestampType()),
+    ])
+    spark.createDataFrame(log_df, schema=log_schema) \
+         .write.mode("append").saveAsTable(LOG_TABLE)
+    print(f"Appended {len(log_df)} rows to {LOG_TABLE}")
+else:
+    print("No files in window; nothing appended to the log")
+
+# Prune history older than the retention window (no-op until the table ages)
+if spark.catalog.tableExists(LOG_TABLE):
+    spark.sql(f"DELETE FROM {LOG_TABLE} WHERE runDate < date_sub(current_date(), {RETENTION_DAYS})")
+    print(f"Pruned {LOG_TABLE} to the last {RETENTION_DAYS} days")
